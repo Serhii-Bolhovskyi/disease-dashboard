@@ -1,4 +1,4 @@
-function AsyncContent({ isLoading, error, isEmpty, children }) {
+function AsyncContent({ isLoading, error, isEmpty, emptyMessage = 'No data to display.', children }) {
     if (isLoading) {
         return (
             <div role="status" className="flex items-center gap-3 p-6 text-gray-500">
@@ -17,7 +17,7 @@ function AsyncContent({ isLoading, error, isEmpty, children }) {
     }
 
     if (isEmpty) {
-        return <div className="p-6 text-gray-500">No data to display.</div>
+        return <div className="p-6 text-gray-500">{emptyMessage}</div>
     }
 
     return children

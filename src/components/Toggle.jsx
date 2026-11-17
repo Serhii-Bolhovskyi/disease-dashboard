@@ -1,4 +1,3 @@
-
 function Toggle({ isOn, onToggle, labelOn, labelOff }) {
     return (
         <button

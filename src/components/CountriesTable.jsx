@@ -1,4 +1,4 @@
-import { formatFull } from '../utils/formatNumber'
+import { formatFull } from '../utils/formatNumber.js'
 
 // Опис колонок: ключ поля, підпис і чи це число (для вирівнювання)
 const COLUMNS = [
@@ -15,7 +15,6 @@ function SortIndicator({ direction }) {
     return <span aria-hidden="true">{direction === 'asc' ? '▲' : '▼'}</span>
 }
 
-// Presentational: отримує вже відсортовані рядки та стан сортування, сам нічого не рахує.
 function CountriesTable({ rows, sort, onSort }) {
     return (
         <div className="max-h-[480px] overflow-auto rounded-xl border border-gray-200 bg-white">

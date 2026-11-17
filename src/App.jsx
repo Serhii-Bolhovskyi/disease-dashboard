@@ -1,24 +1,38 @@
 import { useMemo, useState } from 'react'
-import { CARDS } from './data/cards'
-import { useCountries } from './hooks/useCountries'
-import { useSort } from './hooks/useSort'
-import { aggregateStats } from './utils/aggregateStats'
-import { formatCompact, formatFull, formatPerMillion } from './utils/formatNumber'
-import AsyncContent from './components/AsyncContent'
-import KpiCard from './components/KpiCard'
-import Toggle from './components/Toggle'
-import Counter from './components/Counter'
-import CountriesTable from './components/CountriesTable'
-import CountryList from './components/CountryList'
+import { useForm, useWatch } from 'react-hook-form'
+import { COUNTRIES_URL } from './api/endpoints.js'
+import { CARDS } from './data/cards.jsx'
+import { DEFAULT_FILTERS } from './data/filters.js'
+import { useDebounce } from './hooks/useDebounce.js'
+import { useFetch } from './hooks/useFetch.js'
+import { useSort } from './hooks/useSort.js'
+import { aggregateStats } from './utils/aggregateStats.js'
+import { filterCountries, toQueryParams } from './utils/filters.js'
+import { formatCompact, formatFull, formatPerMillion } from './utils/formatNumber.js'
+import AsyncContent from './components/AsyncContent.jsx'
+import CountriesTable from './components/CountriesTable.jsx'
+import FilterPanel from './components/FilterPanel.jsx'
+import KpiCard from './components/KpiCard.jsx'
+import Toggle from './components/Toggle.jsx'
+
+const NO_DATA = []
 
 function App() {
-    const { countries, isLoading, error } = useCountries()
+    const { control, reset } = useForm({ defaultValues: DEFAULT_FILTERS })
+    const filters = useWatch({ control })
+    const debouncedFilters = useDebounce(filters, 400)
+
+    const { data, loading, error } = useFetch(COUNTRIES_URL, toQueryParams(debouncedFilters))
+
+    const countries = useMemo(
+        () => filterCountries(data ?? NO_DATA, debouncedFilters),
+        [data, debouncedFilters],
+    )
     const { sortedRows, sort, toggleSort } = useSort(countries, 'cases', 'desc')
+    const stats = useMemo(() => aggregateStats(countries), [countries])
 
     const [isPerMillion, setIsPerMillion] = useState(false)
     const toggleMode = () => setIsPerMillion((prev) => !prev)
-
-    const stats = useMemo(() => aggregateStats(countries), [countries])
 
     return (
         <div className="m-2 mt-4">
@@ -32,7 +46,14 @@ function App() {
                 />
             </div>
 
-            <AsyncContent isLoading={isLoading} error={error} isEmpty={countries.length === 0}>
+            <FilterPanel control={control} onReset={() => reset()} />
+
+            <AsyncContent
+                isLoading={loading}
+                error={error}
+                isEmpty={countries.length === 0}
+                emptyMessage="No countries match the selected filters."
+            >
                 <div className="flex flex-wrap gap-4">
                     {CARDS.map((card) => {
                         const showPerMillion = isPerMillion && card.perMillionKey !== undefined
@@ -56,10 +77,6 @@ function App() {
                     <CountriesTable rows={sortedRows} sort={sort} onSort={toggleSort} />
                 </section>
 
-                <div className="mt-6 flex flex-wrap items-start gap-4">
-                    <Counter label="Observation period (days)" initialValue={7} step={1} min={1} max={30} />
-                    <CountryList countries={countries} />
-                </div>
             </AsyncContent>
         </div>
     )

@@ -1,3 +1,4 @@
+// Форматери створюються один раз, а не при кожному рендері.
 const compactFormatter = new Intl.NumberFormat('en-US', {
     notation: 'compact',
     maximumFractionDigits: 1,

@@ -1,4 +1,4 @@
-import { formatCompact } from '../utils/formatNumber'
+import { formatCompact } from '../utils/formatNumber.js'
 
 function KpiCard({ title, value, fullValue, change, icon }) {
     return (
