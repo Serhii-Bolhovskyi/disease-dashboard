@@ -10,7 +10,6 @@ const SUM_KEYS = [
 
 // Рахує глобальні показники з масиву країн.
 // Повертає об'єкт з тими самими назвами полів, що й /v3/covid-19/all,
-// тому опис карток у data/cards.jsx лишається без змін.
 export function aggregateStats(countries) {
     const totals = {}
     for (const key of SUM_KEYS) {

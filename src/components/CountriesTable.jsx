@@ -1,6 +1,6 @@
 import { formatFull } from '../utils/formatNumber.js'
 
-// Опис колонок: ключ поля, підпис і чи це число (для вирівнювання)
+// Опис колонок: ключ поля, підпис і чи це число
 const COLUMNS = [
     { key: 'country', label: 'Country' },
     { key: 'continent', label: 'Continent' },
